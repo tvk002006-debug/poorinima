@@ -2,6 +2,7 @@ services:
   - type: web
     name: avatar-chatbot-api
     runtime: node
+    rootDir: backend
     plan: free
     buildCommand: npm install
     startCommand: npm start
@@ -14,16 +15,14 @@ services:
         sync: false
       - key: JWT_SECRET
         generateValue: true
-      - key: ANTHROPIC_API_KEY
-        sync: false
-      - key: OLLAMA_URL
-        sync: false
-      - key: OLLAMA_MODEL
-        value: phi3
-      - key: OPENAI_API_KEY
+      - key: GROQ_API_KEY
         sync: false
       - key: GEMINI_API_KEY
         sync: false
+      - key: GEMINI_MODEL
+        value: gemini-2.5-flash
+      - key: GEMINI_API_VERSION
+        value: v1
       - key: ALLOWED_ORIGIN
         sync: false
       - key: FRONTEND_URL
