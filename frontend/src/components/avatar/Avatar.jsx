@@ -177,10 +177,10 @@ const Avatar = memo(({
           isBlinking={isBlinking}
           isSpeaking={isSpeaking}
           isListening={isListening}
-          breathingOffset={microExpressions.breathingOffset}
-          headSwayX={microExpressions.headSwayX}
-          headTilt={microExpressions.headTilt}
-          eyeScaleY={microExpressions.eyeScaleY}
+          breathingOffset={microExpressions.breathingOffset ?? 0}
+          headSwayX={microExpressions.headSwayX ?? 0}
+          headTilt={microExpressions.headTilt ?? 0}
+          eyeScaleY={microExpressions.eyeScaleY ?? 1}
           visemeParams={visemeParams}
         />
 

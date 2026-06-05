@@ -114,9 +114,9 @@ export default function Sidebar({
           ) : (
             <div className="chat-list">
               {!isCollapsed && <div className="chat-list-header">Recent</div>}
-              {conversations.filter(c => c.messages.length > 0).map((chat) => (
+              {conversations.filter(c => c.messages.length > 0 && (c.id || c._id)).map((chat, idx) => (
                 <div
-                  key={chat.id || chat._id}
+                  key={chat.id || chat._id || `chat-${idx}`}
                   className={`chat-item ${currentChatId === (chat.id || chat._id) ? 'active' : ''}`}
                   onClick={() => onChatSelect(chat.id || chat._id)}
                 >
