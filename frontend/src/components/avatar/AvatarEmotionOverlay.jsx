@@ -278,8 +278,8 @@ const AvatarEmotionOverlay = memo(({ emotion, isActive }) => {
 
   return (
     <AnimatePresence mode="wait">
-      {isActive && (
-        <OverlayComponent />
+      {isActive && overlayType && (
+        <OverlayComponent key={overlayType} />
       )}
     </AnimatePresence>
   )

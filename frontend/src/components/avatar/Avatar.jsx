@@ -147,7 +147,6 @@ const Avatar = memo(({
     'sleepy',
     'warning',
     'prescription_mode',
-    'listening',
   ].includes(emotion)
 
   return (
@@ -177,6 +176,7 @@ const Avatar = memo(({
           hairStyle={hairStyle}
           isBlinking={isBlinking}
           isSpeaking={isSpeaking}
+          isListening={isListening}
           breathingOffset={microExpressions.breathingOffset}
           headSwayX={microExpressions.headSwayX}
           headTilt={microExpressions.headTilt}
@@ -189,7 +189,7 @@ const Avatar = memo(({
       </svg>
 
       {/* Emotion overlays — rendered OUTSIDE SVG so framer-motion CSS transforms work correctly */}
-      {hasEmotionOverlay && (
+      {(hasEmotionOverlay || isListening) && (
         <svg
           viewBox="0 0 180 200"
           width={width}
@@ -203,7 +203,12 @@ const Avatar = memo(({
             pointerEvents: 'none',
           }}
         >
-          <AvatarEmotionOverlay emotion={emotion} isActive={hasEmotionOverlay} />
+          {hasEmotionOverlay && (
+            <AvatarEmotionOverlay emotion={emotion} isActive={hasEmotionOverlay} />
+          )}
+          {isListening && (
+            <AvatarEmotionOverlay emotion="listening" isActive={true} />
+          )}
         </svg>
       )}
 

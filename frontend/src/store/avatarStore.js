@@ -76,14 +76,7 @@ export const useAvatarStore = create(
       },
 
       setListening: (isListening) => {
-        const { emotion, setEmotion } = get()
         set({ isListening })
-
-        if (isListening) {
-          setEmotion('listening', 'voice')
-        } else if (emotion === 'listening') {
-          setEmotion('idle', 'voice')
-        }
       },
 
       setThinking: (isThinking) => {
@@ -98,16 +91,7 @@ export const useAvatarStore = create(
       },
 
       setSpeaking: (isSpeaking, visemeParams = null) => {
-        const { emotion, setEmotion } = get()
         set({ isSpeaking, visemeParams })
-
-        if (isSpeaking) {
-          if (emotion !== 'speaking') {
-            setEmotion('speaking', 'ai')
-          }
-        } else if (emotion === 'speaking') {
-          setEmotion('idle', 'ai')
-        }
       },
 
       setBlinking: (isBlinking) => set({ isBlinking }),

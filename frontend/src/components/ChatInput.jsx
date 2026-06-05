@@ -40,6 +40,11 @@ export default function ChatInput({ onSend, onTextChange, isLoading, isSpeaking,
     wasListeningRef.current = isListening
   }, [isListening, transcript])
 
+  // Sync speech recognition listening state to global avatar store
+  useEffect(() => {
+    setListening(isListening)
+  }, [isListening, setListening])
+
   useEffect(() => {
     const handleSuggestedPrompt = (e) => {
       handleSend(e.detail)

@@ -11,15 +11,7 @@ const EXPRESSION_PATHS = {
     eyeDriftX: 0,
     eyeDriftY: 0,
   },
-  listening: {
-    mouth: 'M84 130 Q90 134 96 130 Q90 126 84 130',
-    browL: 'M55 64 Q67 60 75 64',
-    browR: 'M105 60 Q113 54 125 60',
-    cheekOpacity: 0.1,
-    tearOpacity: 0,
-    eyeDriftX: 8,
-    eyeDriftY: 0,
-  },
+
   thinking: {
     mouth: 'M72 128 Q90 130 108 126',
     browL: 'M55 68 Q67 62 75 70',
@@ -29,15 +21,7 @@ const EXPRESSION_PATHS = {
     eyeDriftX: 0,
     eyeDriftY: -1,
   },
-  speaking: {
-    mouth: 'M70 124 Q90 140 110 124',
-    browL: 'M55 68 Q67 62 75 66',
-    browR: 'M105 66 Q113 62 125 68',
-    cheekOpacity: 0.2,
-    tearOpacity: 0,
-    eyeDriftX: 0,
-    eyeDriftY: 0,
-  },
+
   happy: {
     mouth: 'M68 120 Q90 142 112 120',
     browL: 'M55 68 Q67 62 75 66',
@@ -179,13 +163,16 @@ const AvatarFace = memo(({
   hairStyle,
   isBlinking,
   isSpeaking,
+  isListening,
   breathingOffset,
   headSwayX,
   headTilt,
   eyeScaleY,
   visemeParams,
 }) => {
-  const validatedEmotion = emotion && EXPRESSION_PATHS[emotion] ? emotion : 'idle'
+  // 'speaking' and 'listening' are not expressions — fall back to idle (emotion handled by store)
+  const validatedEmotion = (emotion && EXPRESSION_PATHS[emotion] && emotion !== 'speaking' && emotion !== 'listening')
+    ? emotion : 'idle'
   const expression = EXPRESSION_PATHS[validatedEmotion] || EXPRESSION_PATHS.idle
   const hairNode = useMemo(() => HAIR_PATHS[hairStyle]?.(hair) || HAIR_PATHS.long(hair), [hair, hairStyle])
 
@@ -269,17 +256,17 @@ const AvatarFace = memo(({
         {/* Eyes */}
         {/* Eyes */}
         <g>
-          {expression.eyeShape === 'closedSleepy' ? (
+          {expression.eyeShape === 'closedSleepy' && !isListening ? (
             <>
               <path d="M52 98 Q62 106 72 98" fill="none" stroke="#2C1A0E" strokeWidth="4" strokeLinecap="round" />
               <path d="M108 98 Q118 106 128 98" fill="none" stroke="#2C1A0E" strokeWidth="4" strokeLinecap="round" />
             </>
-          ) : expression.eyeShape === 'closedHappy' ? (
+          ) : expression.eyeShape === 'closedHappy' && !isListening ? (
             <>
               <path d="M52 98 Q62 88 72 98" fill="none" stroke="#2C1A0E" strokeWidth="4" strokeLinecap="round" />
               <path d="M108 98 Q118 88 128 98" fill="none" stroke="#2C1A0E" strokeWidth="4" strokeLinecap="round" />
             </>
-          ) : expression.eyeShape === 'stars' ? (
+          ) : expression.eyeShape === 'stars' && !isListening ? (
             <>
               <path d="M62 86 L65 94 L73 98 L65 102 L62 110 L59 102 L51 98 L59 94 Z" fill="#FBBF24" stroke="#F59E0B" strokeWidth="2" />
               <path d="M118 86 L121 94 L129 98 L121 102 L118 110 L115 102 L107 98 L115 94 Z" fill="#FBBF24" stroke="#F59E0B" strokeWidth="2" />
@@ -292,7 +279,7 @@ const AvatarFace = memo(({
               {/* Eye drift animation */}
               <motion.g
                 animate={{
-                  x: expression.eyeDriftX,
+                  x: isListening ? 8 : (expression.eyeDriftX || 0),
                   y: expression.eyeDriftY,
                 }}
                 transition={{ type: 'spring', stiffness: 150, damping: 15 }}

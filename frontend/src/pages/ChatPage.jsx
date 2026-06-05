@@ -129,15 +129,13 @@ export default function ChatPage() {
   // Sync listening state to local avatar expression
   useEffect(() => {
     if (isListening) {
-      dispatch({ type: 'SET_EXPR', payload: 'listening' })
       dispatch({ type: 'SET_BUBBLE', payload: '...' })
       dispatch({ type: 'SET_STATUS', payload: 'Listening...' })
-    } else if (!isLoading && !state.speaking && state.expr === 'listening') {
-      dispatch({ type: 'SET_EXPR', payload: 'neutral' })
+    } else if (!isLoading && !state.speaking && state.status === 'Listening...') {
       dispatch({ type: 'SET_BUBBLE', payload: '' })
       dispatch({ type: 'SET_STATUS', payload: 'Ready' })
     }
-  }, [isListening, isLoading, state.speaking, state.expr])
+  }, [isListening, isLoading, state.speaking, state.status])
 
   // Sync interpolated mouth params and speaking state from reducer to Zustand store for lip sync
   useEffect(() => {
