@@ -1,0 +1,7 @@
+export { default as Avatar } from './Avatar'
+export { default as AvatarFace } from './AvatarFace'
+export { default as AvatarEmotionOverlay } from './AvatarEmotionOverlay'
+export { default as AvatarListeningAnimation } from './AvatarListeningAnimation'
+export { default as AvatarThinkingAnimation } from './AvatarThinkingAnimation'
+export { default as AvatarSpeechAnimation } from './AvatarSpeechAnimation'
+export { default as AvatarPrescriptionMode } from './AvatarPrescriptionMode'
