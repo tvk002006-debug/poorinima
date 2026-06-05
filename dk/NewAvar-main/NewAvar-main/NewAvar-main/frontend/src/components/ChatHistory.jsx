@@ -3,8 +3,6 @@ import React, { useEffect, useRef } from 'react'
 function ChatHistory({ messages }) {
   const scrollRef = useRef(null)
 
-  const initialCountRef = useRef(messages.length)
-
   useEffect(() => {
     if (scrollRef.current) {
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight
@@ -17,6 +15,8 @@ function ChatHistory({ messages }) {
   // A simple typewriter component
   const TypewriterText = ({ text, animate, onType }) => {
     const [displayedText, setDisplayedText] = React.useState(animate ? '' : text)
+    const onTypeRef = React.useRef(onType)
+    onTypeRef.current = onType
 
     React.useEffect(() => {
       if (!animate) {
@@ -28,14 +28,14 @@ function ChatHistory({ messages }) {
       const timer = setInterval(() => {
         i++
         setDisplayedText(text.slice(0, i))
-        if (onType) onType()
+        if (onTypeRef.current) onTypeRef.current()
         if (i >= text.length) {
           clearInterval(timer)
         }
       }, 25) // ~25ms per char is a good reading/speaking speed
 
       return () => clearInterval(timer)
-    }, [text, animate, onType])
+    }, [text, animate])
 
     return <span>{displayedText}</span>
   }
@@ -85,7 +85,7 @@ function ChatHistory({ messages }) {
                     ) : (
                       <TypewriterText 
                         text={message.content} 
-                        animate={index >= initialCountRef.current && index === messages.length - 1} 
+                        animate={!message.isHistorical && index === messages.length - 1} 
                         onType={() => {
                           if (scrollRef.current) {
                             scrollRef.current.scrollTop = scrollRef.current.scrollHeight

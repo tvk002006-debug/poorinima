@@ -193,10 +193,11 @@ export default function ChatPage() {
                           !activeIds.every(id => currentIds.has(id));
                           
       if (isDifferent) {
-        dispatch({ type: 'CLEAR_CHAT' })
-        activeConversation.messages.forEach((msg) => {
-          dispatch({ type: 'ADD_MESSAGE', payload: msg })
-        })
+        const historicalMessages = activeConversation.messages.map(msg => ({
+          ...msg,
+          isHistorical: true
+        }))
+        dispatch({ type: 'SET_MESSAGES', payload: historicalMessages })
         setHistory(activeConversation.messages)
       }
     }

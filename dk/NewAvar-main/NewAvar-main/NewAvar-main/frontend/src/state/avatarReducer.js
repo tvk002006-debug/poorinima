@@ -142,6 +142,11 @@ export default function avatarReducer(state, action) {
         ...state,
         messages: [],
       }
+    case 'SET_MESSAGES':
+      return {
+        ...state,
+        messages: action.payload,
+      }
     case 'SET_ERROR':
       return {
         ...state,
