@@ -62,7 +62,8 @@ export default function ChatPage() {
   const { activePrescription, uploadState, uploadError, uploadPrescription, clearPrescription } = usePrescription()
 
   const lastAssistantMsg = state.messages.filter(m => m.role === 'assistant').slice(-1)[0]
-  const { emotion } = useAvatarEmotion(lastAssistantMsg?.content || '', !!state.speaking)
+  // autoDetect disabled: we manage emotion manually in handleSend to avoid re-triggering after speech ends
+  const { emotion } = useAvatarEmotion(lastAssistantMsg?.content || '', !!state.speaking, { autoDetect: false, holdDuration: 0 })
 
   // Redirect if not authenticated
   useEffect(() => {
@@ -137,11 +138,7 @@ export default function ChatPage() {
     }
   }, [isListening, isLoading, state.speaking, state.status])
 
-  // Sync interpolated mouth params and speaking state from reducer to Zustand store for lip sync
-  useEffect(() => {
-    const isSpeaking = !!state.speaking
-    setAvatarSpeaking(isSpeaking, state.interpMouthParams)
-  }, [state.speaking, state.interpMouthParams, setAvatarSpeaking])
+
 
   // Handle prescription upload state changes
   useEffect(() => {
@@ -219,21 +216,16 @@ export default function ChatPage() {
     setAvatarEmotion('thinking', 'ai', 0.8)
 
     try {
-      // Detect emotion from user message (parallel execution)
-      const userEmotionPromise = detectEmotion(text)
-      
+      // Fire user emotion detection in background — don't block speaking on it
+      detectEmotion(text).then(ue => {
+        console.log(`[ChatPage] User emotion: ${ue.emotion} (${(ue.confidence * 100).toFixed(0)}%)`)
+      }).catch(() => {})
+
       const prescriptionContextStr = activePrescription ? JSON.stringify(activePrescription) : ''
       const data = await ask(text, currentChatId, prescriptionContextStr)
       const reply = data.reply
+      // Use emotion from backend response directly — no extra API round-trip before speaking
       const sentiment = data.emotion || detectSentiment(reply)
-      
-      // Get user emotion result
-      const userEmotion = await userEmotionPromise
-      console.log(`[ChatPage] User emotion: ${userEmotion.emotion} (${(userEmotion.confidence * 100).toFixed(0)}%)`)
-
-      // Detect emotion from AI response
-      const aiEmotion = await detectEmotion(reply)
-      console.log(`[ChatPage] AI emotion: ${aiEmotion.emotion} (${(aiEmotion.confidence * 100).toFixed(0)}%)`)
 
       // Store emotion metadata with messages
       const messageWithEmotion = {
@@ -244,28 +236,22 @@ export default function ChatPage() {
 
       dispatch({ type: 'ADD_MESSAGE', payload: messageWithEmotion })
       addMessage(messageWithEmotion)
-      
+
       // Generate short emotional reaction for speech bubble
-      const shortReaction = getShortReaction(aiEmotion.emotion)
+      const shortReaction = getShortReaction(sentiment)
       dispatch({ type: 'SET_BUBBLE', payload: shortReaction })
-      
+
       dispatch({ type: 'SET_STATUS', payload: `${getSentimentLabel(reply)} (${data.provider || 'AI'})` })
       dispatch({ type: 'SET_LOADING', payload: false })
-      dispatch({ type: 'SET_EXPR', payload: aiEmotion.emotion })
-      
-      // Set avatar emotion with detected emotion and confidence
-      setAvatarEmotion(aiEmotion.emotion, 'ai', 0.7, aiEmotion.confidence)
+      dispatch({ type: 'SET_EXPR', payload: sentiment })
+
+      // Set avatar emotion immediately using sentiment — no additional API delay
+      setAvatarEmotion(sentiment, 'ai', 0.7)
 
       if (isSupported) {
         speak(reply, {
           emotion: sentiment,
-          onStart: () => {
-            dispatch({ type: 'SET_SPEAKING', payload: 0.5 })
-            setAvatarEmotion('speaking', 'ai', 0.6)
-          },
           onEnd: () => {
-            dispatch({ type: 'SET_SPEAKING', payload: 0 })
-            dispatch({ type: 'SET_ANIMATED_PARAMS', payload: { interpMouthParams: null } })
             dispatch({ type: 'SET_EXPR', payload: 'neutral' })
             dispatch({ type: 'SET_STATUS', payload: 'Ready' })
             setAvatarEmotion('idle', 'ai', 0)
@@ -306,7 +292,7 @@ export default function ChatPage() {
         setAvatarEmotion('idle', 'ai', 0)
       }, 2000)
     }
-  }, [ask, speak, isSupported, currentChatId, activePrescription, setAvatarEmotion])
+  }, [ask, speak, isSupported, currentChatId, activePrescription, setAvatarEmotion, detectEmotion, addMessage])
 
   const avatarProps = {
     skin: state.skin,
@@ -935,11 +921,11 @@ function ChatView({
                   height={400}
                 />
               ) : state.avatarType === 'cat' ? (
-                <CatAvatar speaking={state.speaking} expr={state.expr} blinking={state.blinking} />
+                <CatAvatar expr={state.expr} blinking={state.blinking} />
               ) : state.avatarType === 'spongebob' ? (
-                <SpongeAvatar speaking={state.speaking} expr={state.expr} />
+                <SpongeAvatar expr={state.expr} />
               ) : state.avatarType === 'chibi' ? (
-                <ChibiAvatar speaking={state.speaking} expr={state.expr} blinking={state.blinking} />
+                <ChibiAvatar expr={state.expr} blinking={state.blinking} />
               ) : (
                 <AvatarSVG {...avatarProps} />
               )}

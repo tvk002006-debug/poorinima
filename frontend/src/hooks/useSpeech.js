@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, useCallback } from 'react'
 import { buildVisemeTimeline, getVisemeAtTime, getVisemeParams } from '../engine/VisemeMapper'
+import { useAvatarStore } from '../store/avatarStore'
 
 const LERP_FACTOR = 0.6
 
@@ -55,7 +56,8 @@ export default function useSpeech(dispatch, avatarType = 'human') {
 
     const isVisiblyOpen = mouthValue > 0.05
 
-    // Dispatch viseme params for proper lip sync
+    // Update Zustand store directly for lip sync (prevents heavy page-wide React re-renders)
+    const store = useAvatarStore.getState()
     if (isVisiblyOpen) {
       const visemeParams = {
         openAmount: mouthValue,
@@ -63,11 +65,9 @@ export default function useSpeech(dispatch, avatarType = 'human') {
         height: mouthValue * 0.9,
         roundness: 0,
       }
-      dispatch({ type: 'SET_SPEAKING', payload: mouthValue })
-      dispatch({ type: 'SET_ANIMATED_PARAMS', payload: { interpMouthParams: visemeParams } })
+      store.setSpeaking(true, visemeParams)
     } else {
-      dispatch({ type: 'SET_SPEAKING', payload: 0 })
-      dispatch({ type: 'SET_ANIMATED_PARAMS', payload: { interpMouthParams: null } })
+      store.setSpeaking(false, null)
     }
 
     animationRef.current = requestAnimationFrame(animate)
@@ -110,9 +110,8 @@ export default function useSpeech(dispatch, avatarType = 'human') {
     openAmountRef.current = 0
     visemeTimelineRef.current = null
     if (partialCloseTimeoutRef.current) { clearTimeout(partialCloseTimeoutRef.current); partialCloseTimeoutRef.current = null }
-    // Clear speaking state and mouth params
-    dispatch({ type: 'SET_SPEAKING', payload: 0 })
-    dispatch({ type: 'SET_ANIMATED_PARAMS', payload: { interpMouthParams: null } })
+    // Clear speaking state and mouth params directly in Zustand store
+    useAvatarStore.getState().setSpeaking(false, null)
   }
 
   const speak = (text, { onStart, onEnd, avatarType: speakAvatarType, emotion, visemeTimeline: externalTimeline } = {}) => {
@@ -147,9 +146,8 @@ export default function useSpeech(dispatch, avatarType = 'human') {
     utterance.onstart = () => {
       isSpeakingRef.current = true
       visemeStartRef.current = performance.now()
-      // Set initial mouth open state
-      dispatch({ type: 'SET_SPEAKING', payload: 0.5 })
-      dispatch({ type: 'SET_ANIMATED_PARAMS', payload: { interpMouthParams: { openAmount: 0.5, width: 1, height: 0.5, roundness: 0 } } })
+      // Set initial mouth open state in Zustand store
+      useAvatarStore.getState().setSpeaking(true, { openAmount: 0.5, width: 1, height: 0.5, roundness: 0 })
       if (typeof onStart === 'function') onStart()
     }
 
@@ -178,9 +176,9 @@ export default function useSpeech(dispatch, avatarType = 'human') {
           visemeParams = { openAmount: target, width, height, roundness: 0 }
         }
 
-        // Dispatch viseme params for lip sync
+        // Update store directly for lip sync
         if (visemeParams) {
-          dispatch({ type: 'SET_ANIMATED_PARAMS', payload: { interpMouthParams: visemeParams } })
+          useAvatarStore.getState().setSpeaking(true, visemeParams)
         }
 
         const closeDelay = 120 / utterance.rate
@@ -188,12 +186,12 @@ export default function useSpeech(dispatch, avatarType = 'human') {
         partialCloseTimeoutRef.current = setTimeout(() => {
           if (isSpeakingRef.current) {
             targetOpenRef.current = 0.1
-            dispatch({ type: 'SET_ANIMATED_PARAMS', payload: { interpMouthParams: { openAmount: 0.1, width: 1, height: 0.1, roundness: 0 } } })
+            useAvatarStore.getState().setSpeaking(true, { openAmount: 0.1, width: 1, height: 0.1, roundness: 0 })
           }
         }, closeDelay)
       } else if (event.name === 'sentence') {
         targetOpenRef.current = 0.05
-        dispatch({ type: 'SET_ANIMATED_PARAMS', payload: { interpMouthParams: { openAmount: 0.05, width: 1, height: 0.05, roundness: 0 } } })
+        useAvatarStore.getState().setSpeaking(true, { openAmount: 0.05, width: 1, height: 0.05, roundness: 0 })
       }
     }
 
@@ -203,8 +201,8 @@ export default function useSpeech(dispatch, avatarType = 'human') {
       openAmountRef.current = 0
       visemeTimelineRef.current = null
       if (partialCloseTimeoutRef.current) { clearTimeout(partialCloseTimeoutRef.current); partialCloseTimeoutRef.current = null }
-      // Clear mouth params when speech ends
-      dispatch({ type: 'SET_ANIMATED_PARAMS', payload: { interpMouthParams: null } })
+      // Clear mouth params when speech ends in Zustand
+      useAvatarStore.getState().setSpeaking(false, null)
       if (typeof onEnd === 'function') onEnd()
       pendingOnEndRef.current = null
     }
@@ -218,9 +216,8 @@ export default function useSpeech(dispatch, avatarType = 'human') {
       isSpeakingRef.current = false
       targetOpenRef.current = 0
       openAmountRef.current = 0
-      // Clear mouth params on error
-      dispatch({ type: 'SET_SPEAKING', payload: 0 })
-      dispatch({ type: 'SET_ANIMATED_PARAMS', payload: { interpMouthParams: null } })
+      // Clear mouth params on error in Zustand
+      useAvatarStore.getState().setSpeaking(false, null)
       if (typeof onEnd === 'function') onEnd()
       pendingOnEndRef.current = null
     }

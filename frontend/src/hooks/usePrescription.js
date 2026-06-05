@@ -1,7 +1,7 @@
 import { useState, useCallback } from 'react'
 import { useAuth } from '../context/AuthContext'
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001'
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3005'
 
 export default function usePrescription() {
   const { token, isGuest } = useAuth()
@@ -10,17 +10,10 @@ export default function usePrescription() {
   const [uploadError, setUploadError] = useState(null)
 
   const uploadPrescription = useCallback(async (file) => {
-    alert('Step 2: Entering uploadPrescription hook with token: ' + !!token)
     if (!token && !isGuest()) {
-      alert('Error: Authentication token missing. Please log in or enable Guest mode.')
+      console.error('[Prescription] Authentication token missing.')
       return
     }
-
-    setUploadState('uploading')
-    setUploadError(null)
-
-    // Optional: Alert just to confirm it's triggering
-    // alert('Starting upload for ' + file.name)
 
     setUploadState('uploading')
     setUploadError(null)
@@ -54,7 +47,6 @@ export default function usePrescription() {
       console.error('[Prescription Hook]', error)
       setUploadError(error.message)
       setUploadState('error')
-      alert(`Upload Failed: ${error.message}`)
       throw error
     }
   }, [token])

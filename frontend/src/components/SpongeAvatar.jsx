@@ -1,6 +1,7 @@
 import React from 'react'
 import ParticleOverlay from './ParticleOverlay'
 import { getOverlayType } from '../utils/expressions'
+import { useAvatarStore } from '../store/avatarStore'
 
 const SPONGE_EXPRESSIONS = {
   neutral: {
@@ -106,9 +107,11 @@ const SPONGE_EXPRESSIONS = {
 
 function SpongeAvatar({ speaking, expr = 'neutral', bodyColor = '#FFF176', pantsColor = '#8D6E63',
   microExpressions = {} }) {
+  const { isSpeaking: storeIsSpeaking, visemeParams: storeVisemeParams } = useAvatarStore()
   const expression = SPONGE_EXPRESSIONS[expr] || SPONGE_EXPRESSIONS.neutral
 
-  const openAmount = typeof speaking === 'number' ? speaking : speaking ? 0.5 : 0
+  const activeSpeaking = speaking !== undefined ? speaking : (storeVisemeParams?.openAmount || (storeIsSpeaking ? 0.5 : 0))
+  const openAmount = typeof activeSpeaking === 'number' ? activeSpeaking : activeSpeaking ? 0.5 : 0
   const overlayType = getOverlayType(expr)
   const { eyeDriftX = 0, eyeDriftY = 0, headSwayX = 0, headTilt = 0 } = microExpressions
   const isSpeaking = openAmount > 0.05

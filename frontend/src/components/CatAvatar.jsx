@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react'
 import ParticleOverlay from './ParticleOverlay'
 import { getOverlayType } from '../utils/expressions'
+import { useAvatarStore } from '../store/avatarStore'
 
 const CAT_EXPRESSIONS = {
   neutral: {
@@ -189,9 +190,11 @@ const CAT_EXPRESSIONS = {
 function CatAvatar({ speaking, expr = 'neutral', blinking, furColor = '#FFA726', eyeColor = '#DCE775',
   microExpressions = {}, interpMouthParams = null, interpMouthBlend = 0,
   interpCheekOpacity = null, interpTearOpacity = null, interpEyeScaleY = null }) {
+  const { isSpeaking: storeIsSpeaking, visemeParams: storeVisemeParams } = useAvatarStore()
   const expression = CAT_EXPRESSIONS[expr] || CAT_EXPRESSIONS.neutral
 
-  const openAmount = typeof speaking === 'number' ? speaking : speaking ? 0.5 : 0
+  const activeSpeaking = speaking !== undefined ? speaking : (storeVisemeParams?.openAmount || (storeIsSpeaking ? 0.5 : 0))
+  const openAmount = typeof activeSpeaking === 'number' ? activeSpeaking : activeSpeaking ? 0.5 : 0
   const overlayType = getOverlayType(expr)
   const { eyeDriftX = 0, eyeDriftY = 0, headSwayX = 0, headTilt = 0, breathingOffset = 0 } = microExpressions
   

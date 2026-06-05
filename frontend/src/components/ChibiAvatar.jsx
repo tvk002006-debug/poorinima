@@ -1,6 +1,7 @@
 import React from 'react'
 import ParticleOverlay from './ParticleOverlay'
 import { getOverlayType } from '../utils/expressions'
+import { useAvatarStore } from '../store/avatarStore'
 
 const CHIBI_EXPRESSIONS = {
   neutral: {
@@ -139,9 +140,11 @@ const CHIBI_EXPRESSIONS = {
 
 function ChibiAvatar({ speaking, expr = 'neutral', blinking, skinColor = '#FFDFC4', hairColor = '#FF69B4', eyeColor = '#4FC3F7',
   microExpressions = {} }) {
+  const { isSpeaking: storeIsSpeaking, visemeParams: storeVisemeParams } = useAvatarStore()
   const expression = CHIBI_EXPRESSIONS[expr] || CHIBI_EXPRESSIONS.neutral
 
-  const openAmount = typeof speaking === 'number' ? speaking : speaking ? 0.5 : 0
+  const activeSpeaking = speaking !== undefined ? speaking : (storeVisemeParams?.openAmount || (storeIsSpeaking ? 0.5 : 0))
+  const openAmount = typeof activeSpeaking === 'number' ? activeSpeaking : activeSpeaking ? 0.5 : 0
   const overlayType = getOverlayType(expr)
   const { eyeDriftX = 0, eyeDriftY = 0, headSwayX = 0, headTilt = 0, breathingOffset = 0 } = microExpressions
   

@@ -8,7 +8,7 @@ const AvatarPrescriptionMode = memo(({
   const isLowConfidence = confidence !== null && confidence < 0.7
 
   return (
-    <div className="absolute inset-0 pointer-events-none" style={{ marginTop: '-25px' }}>
+    <div className="absolute inset-0 pointer-events-none" style={{ marginTop: '-25px', overflow: 'hidden' }}>
       <AnimatePresence mode="wait">
         {isAnalyzing ? (
           // Analyzing state
@@ -53,9 +53,9 @@ const AvatarPrescriptionMode = memo(({
               />
             </motion.div>
 
-            {/* Medical cross */}
+            {/* Medical cross — kept inside bounds */}
             <motion.div
-              className="absolute -top-4 right-0 transform translate-x-1/4"
+              className="absolute top-4 right-4"
               animate={{
                 rotate: [0, 5, 0, -5, 0],
                 scale: [1, 1.1, 1],
@@ -66,15 +66,15 @@ const AvatarPrescriptionMode = memo(({
                 ease: 'easeInOut',
               }}
             >
-              <svg width="32" height="32" viewBox="0 0 32 32">
+              <svg width="28" height="28" viewBox="0 0 32 32">
                 <rect x="12" y="4" width="8" height="24" rx="2" fill="#6366F1" />
                 <rect x="4" y="12" width="24" height="8" rx="2" fill="#6366F1" />
               </svg>
             </motion.div>
 
-            {/* Analyzing text */}
+            {/* Analyzing text — inside bounds */}
             <motion.div
-              className="absolute -bottom-6 left-1/2 transform -translate-x-1/2 text-xs font-medium text-indigo-500 whitespace-nowrap"
+              className="absolute bottom-4 left-1/2 transform -translate-x-1/2 text-xs font-medium text-indigo-500 whitespace-nowrap"
               animate={{
                 opacity: [0.5, 1, 0.5],
               }}
@@ -117,9 +117,9 @@ const AvatarPrescriptionMode = memo(({
               }}
             />
 
-            {/* Clipboard icon */}
+            {/* Clipboard icon — inside bounds, top-right corner */}
             <motion.div
-              className="absolute -top-2 right-0 transform translate-x-1/4"
+              className="absolute top-4 right-4"
               initial={{ scale: 0, rotate: -20 }}
               animate={{
                 scale: 1,
@@ -130,7 +130,7 @@ const AvatarPrescriptionMode = memo(({
                 rotate: { duration: 3, repeat: Infinity, ease: 'easeInOut' },
               }}
             >
-              <svg width="36" height="36" viewBox="0 0 36 36">
+              <svg width="34" height="34" viewBox="0 0 36 36">
                 <rect
                   x="6"
                   y="4"
@@ -171,7 +171,7 @@ const AvatarPrescriptionMode = memo(({
               </svg>
             </motion.div>
 
-            {/* Sparkle effects */}
+            {/* Sparkle effects — contained within bounds */}
             {!isLowConfidence && (
               <>
                 {[...Array(4)].map((_, i) => (
@@ -179,13 +179,13 @@ const AvatarPrescriptionMode = memo(({
                     key={i}
                     className="absolute"
                     style={{
-                      top: `${20 + Math.random() * 40}%`,
-                      left: `${20 + Math.random() * 60}%`,
+                      top: `${25 + i * 12}%`,
+                      left: `${20 + i * 15}%`,
                     }}
                     animate={{
                       scale: [0, 1, 0],
                       opacity: [0, 1, 0],
-                      y: [0, -10, -20],
+                      y: [0, -8, -16],
                     }}
                     transition={{
                       duration: 1.5,
@@ -194,7 +194,7 @@ const AvatarPrescriptionMode = memo(({
                       ease: 'easeOut',
                     }}
                   >
-                    <svg width="12" height="12" viewBox="0 0 12 12">
+                    <svg width="10" height="10" viewBox="0 0 12 12">
                       <path
                         d="M6 0L7 5L12 6L7 7L6 12L5 7L0 6L5 5Z"
                         fill="#22C55E"
@@ -216,7 +216,7 @@ const AvatarPrescriptionMode = memo(({
                       width: '8px',
                       height: '8px',
                       top: `${30 + i * 15}%`,
-                      right: `${10 + i * 5}%`,
+                      right: `${15 + i * 5}%`,
                     }}
                     animate={{
                       scale: [1, 1.5, 1],
@@ -232,28 +232,21 @@ const AvatarPrescriptionMode = memo(({
               </>
             )}
 
-            {/* Status text */}
+            {/* Status text — contained inside avatar, bottom area */}
             <motion.div
-              className="absolute -bottom-6 left-1/2 transform -translate-x-1/2 text-xs font-medium whitespace-nowrap"
+              className="absolute bottom-4 left-1/2 transform -translate-x-1/2 text-xs font-medium whitespace-nowrap"
               style={{
                 color: isLowConfidence ? '#D97706' : '#16A34A',
               }}
             >
               {isLowConfidence ? 'Low confidence' : 'Analysis complete!'}
+              {confidence !== null && (
+                <span style={{ opacity: 0.7, marginLeft: '6px' }}>
+                  ({Math.round(confidence * 100)}%)
+                </span>
+              )}
             </motion.div>
 
-            {/* Confidence percentage */}
-            {confidence !== null && (
-              <motion.div
-                className="absolute -bottom-14 left-1/2 transform -translate-x-1/2 text-xs whitespace-nowrap"
-                style={{
-                  color: isLowConfidence ? '#D97706' : '#16A34A',
-                  opacity: 0.7,
-                }}
-              >
-                Confidence: {Math.round(confidence * 100)}%
-              </motion.div>
-            )}
           </motion.div>
         )}
       </AnimatePresence>
